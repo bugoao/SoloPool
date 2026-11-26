@@ -1,0 +1,10 @@
+<div class="layout-topbar">
+    <a class="layout-topbar-logo" routerLink="">
+        <img src="assets/brand/solo-pool.svg" alt="Solo Pool logo" width="48" height="48">
+        <span>Solo Pool</span>
+    </a>
+    <button #menubutton class="p-link layout-menu-button layout-topbar-button"
+        aria-label="Toggle navigation" (click)="layoutService.onMenuToggle()">
+        <i class="pi pi-bars"></i>
+    </button>
+</div>

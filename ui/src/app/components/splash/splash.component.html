@@ -1,0 +1,156 @@
+<div class="py-4 px-1 md:px4 lg:px-8 mx-0 lg:mx-8 main">
+    <div class="grid justify-content-center">
+
+        <div class="col-12">
+
+            <div class="card text-center">
+
+                <div>
+                    <img id="logo" width="200" height="200" src="assets/brand/solo-pool.svg" alt="Solo Pool logo">
+
+                </div>
+
+                <div class="col-12 text-center title">
+                    <h1 class="text-900 font-normal">Solo Pool</h1>
+                </div>
+
+                <div>
+                    <code>Self-Hosted Solo Bitcoin Mining Pool</code>
+                    <br>
+                    <br>
+                    <span>Block rewards are paid directly to the winning miner.</span>
+                </div>
+
+                <div *ngIf="stratumPublicUrl" class="mt-3 stratum-connection">
+                    <span class="block mb-2">Stratum connection</span>
+                    <code>{{ stratumPublicUrl }}</code>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card">
+                <h4>Login</h4>
+                <div class="field text-center">
+
+                    <input [formControl]="address" placeholder="Address (bc1...)" pInputText id="address" type="text"
+                        class="p-inputtext p-component p-element">
+                    <button [disabled]="address.invalid" class="ml-3 mt-3" pButton label="My Workers"
+                        [routerLink]="['app',address.value]"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card chart">
+
+                <div class="text-center mb-2">Uptime: {{uptime$ | async | dateAgo}}</div>
+
+                <ng-container *ngIf="chartData$ | async as chartData; else loadingChart">
+                    
+                    <p-chart [responsive]="true" type="line" [data]="chartData" [options]="chartOptions"></p-chart>
+
+                </ng-container>
+                <ng-template #loadingChart>
+                    <p-skeleton width="100%" height="40vh"></p-skeleton>
+                </ng-template>
+            </div>
+        </div>
+
+
+        <div class="col-12">
+            <div class="card">
+                <h4 style="text-align: center;">Online Devices</h4>
+                <ng-container *ngIf="userAgents$ | async as userAgents">
+                    <p-table [value]="userAgents">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>Device</th>
+                                <th>Currently Working</th>
+                                <th>Total Hash Rate</th>
+                                <th>Best Difficulty <i class="pi pi-question-circle ml-2"
+                                        pTooltip="If you find a solution with a difficulty higher than the network difficulty, you've found a block."></i>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-userAgent>
+                            <tr></tr>
+                            <tr>
+                                <td><app-user-agent-link [userAgent]="userAgent.userAgent"></app-user-agent-link></td>
+                                <td>{{ userAgent.count }}</td>
+                                <td>{{ userAgent.totalHashRate | hashSuffix }}</td>
+                                <td>{{ userAgent.bestDifficulty | numberSuffix}}</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </ng-container>
+            </div>
+        </div>
+
+
+        <div class="col-12" *ngIf="highScores$ | async as highScores">
+            <div class="card">
+                <h4 style="text-align: center;">High Scores</h4>
+                <ng-container>
+                    <p-table [value]="highScores">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Difficulty</th>
+                                <th>Device</th>
+                                <th>When</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-highScore let-i="rowIndex">
+                            <tr></tr>
+                            <tr>
+                                <td>#{{i+1}}</td>
+                                <td>{{ highScore.bestDifficulty | numberSuffix }}</td>
+                                <td><app-user-agent-link
+                                        [userAgent]="highScore.bestDifficultyUserAgent ? highScore.bestDifficultyUserAgent : 'unknown'"></app-user-agent-link>
+                                </td>
+                                <td>{{ highScore.updatedAt | dateAgo}} ago</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </ng-container>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-12" *ngIf="blockData$ | async as blockData">
+            <div class="card">
+                <h4 style="text-align: center;"> Found Blocks</h4>
+                <p-table [value]="blockData" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]"
+                    [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} of {totalRecords}"
+                    [alwaysShowPaginator]="false" dataKey="hash" styleClass="found-blocks-table">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>Height</th>
+                            <th>Address</th>
+                            <th>Worker</th>
+                            <th>Session</th>
+                            <th>Status</th>
+                            <th>Confirmations</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-block>
+                        <tr>
+                            <td>{{ block.height }}</td>
+                            <td>{{ block.minerAddress }}</td>
+                            <td>{{ block.worker }}</td>
+                            <td>{{ block.sessionId }}</td>
+                            <td>{{ block.status || 'accepted' }}</td>
+                            <td>{{ block.confirmations || 0 }}</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+
+            </div>
+        </div>
+
+    </div>
+</div>

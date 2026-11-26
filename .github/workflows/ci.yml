@@ -1,0 +1,30 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: docker build -t solo-pool:ci .
+      - name: Smoke test the actual production-only image
+        run: >-
+          docker run --rm --entrypoint node
+          --mount "type=bind,source=${{ github.workspace }}/scripts/smoke.cjs,target=/app/scripts/smoke.cjs,readonly"
+          solo-pool:ci scripts/smoke.cjs
+      - name: Retain check logs on every outcome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/check-*
+          if-no-files-found: warn
+          retention-days: 7
